@@ -1,0 +1,14 @@
+/target/
+/dist/
+/lib/
+/data/
+config/application.properties
+*.tsdb
+*.lock
+*.log
+*.download
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
