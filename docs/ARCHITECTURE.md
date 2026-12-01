@@ -8,6 +8,16 @@
 
 Các `record` trong `Models` là giá trị bất biến. `Snapshot` trả về bản sao danh sách; form sửa sản phẩm giữ lại bản ghi gốc làm điều kiện kiểm tra khi lưu. `Validation` được cả hai backend gọi, không chỉ kiểm tra ở form. Tiền dùng `BigDecimal`, không dùng `double`; chỉ biểu đồ chuyển sang double khi tính chiều cao cột.
 
+## Thiết lập lần đầu
+
+`WelcomeFrame` thu thập máy chủ, tên database và login đã tồn tại. `SqlServerDiscovery` đọc registry Windows để tìm instance/cổng; không thay cấu hình. Nút chuẩn bị cục bộ riêng gọi `LocalSqlPreparation` và script PowerShell sau xác nhận, yêu cầu UAC. Script chỉ khởi động dịch vụ và bật TCP loopback nếu TCP đang tắt; không đổi xác thực hoặc tạo login.
+
+`JdbcDriverLoader` dùng driver đã có trên classpath hoặc trong thư mục lib/cache; nếu thiếu, tải bản ghim từ HTTPS Maven Central, kiểm tra cấu trúc JAR rồi thay tệp bằng atomic move. Driver được nạp bằng classloader riêng và đăng ký qua một Driver bridge để DriverManager gọi được ngay trong cùng phiên. Không cần khởi động lại sau khi tải.
+
+`SqlSetup` mở CSDL đích trước. Chỉ khi SQL trả lỗi 4060 mới kiểm tra master và tạo database còn thiếu; CREATE DATABASE nằm ngoài transaction. Trên CSDL đích, dùng application lock để tránh hai phiên khởi tạo đồng thời. CSDL có đủ 5 bảng/cột được mở nguyên trạng; có cấu trúc dở dang sẽ bị từ chối. Với CSDL trống, chạy phần DDL/seed của `TechStoreDB.sql` trong transaction và rollback nếu lỗi. `SqlScript` tách GO ngoài chuỗi/comment; script được Build.java và Maven nhúng vào JAR. Dữ liệu mẫu chỉ được thêm khi khởi tạo cấu trúc mới.
+
+Ứng dụng chỉ nhớ endpoint và tên login tại hồ sơ người dùng. Mật khẩu không được hàm nhớ kết nối ghi xuống đĩa. Công cụ không tự tạo hoặc đặt lại tài khoản SQL Server.
+
 ## Giao dịch bán hàng SQL Server
 
 1. Từ chối giỏ rỗng, sản phẩm trùng dòng, số lượng không dương, giá âm hoặc ghi chú quá giới hạn.

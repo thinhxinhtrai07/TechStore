@@ -1,0 +1,34 @@
+TECHSTORE — CẬP NHẬT VÀ CHẠY SQL
+
+1. Đóng ứng dụng. Mở thư mục TechStore trong ZIP cập nhật.
+   Chép nội dung vào D:\Java_DoAn\TechStore, chọn thay thế tệp trùng.
+   Giữ thư mục .git. Không xóa dữ liệu hay cấu hình cá nhân.
+
+2. Nhấp đúp start.bat trong thư mục vừa cập nhật.
+   Chọn SQL đã tìm thấy. Giữ CSDL TechStoreDB.
+   Nhập tài khoản SQL đang có (sa nếu bạn đã dùng sa khi cài) và mật khẩu đã đặt.
+   Bấm Thiết lập và mở cửa hàng. Lần đầu cần Internet để tải driver.
+   Java sẽ tự chạy phần cần thiết của file SQL để tạo CSDL/bảng còn thiếu.
+
+3. Nếu SQL trên máy chưa liên lạc được, chọn đúng instance rồi bấm
+   Chuẩn bị kết nối SQL trên máy này. Đọc xác nhận và cho phép UAC.
+   Công cụ có thể khởi động lại dịch vụ nếu phải bật TCP, ngắt phiên SQL đang mở.
+   Không đổi mật khẩu, tài khoản hay dữ liệu SQL.
+   Sau đó bấm Thiết lập và mở cửa hàng.
+
+Cần SQL Server Database Engine đã cài; chỉ có SSMS thì chưa đủ.
+Không có tài khoản/mật khẩu mặc định của TechStore.
+Chế độ dữ liệu mẫu: nhấp CHAY_THU_NGAY.bat (không dùng SQL).
+CSDL đang có dữ liệu không bị xóa hoặc chèn lại dữ liệu mẫu.
+Nếu cấu trúc cũ thiếu bảng/cột, phần mềm dừng và giữ nguyên; chọn tên CSDL mới nếu cần.
+
+CẬP NHẬT CÙNG REPOSITORY GITHUB
+Mở Terminal trong D:\Java_DoAn\TechStore:
+git add .
+git commit -m "Tu dong thiet lap SQL Server khi mo TechStore"
+git push
+Không tạo lại repository, không chạy git init lại.
+
+KIỂM THỬ BẢN CẬP NHẬT
+Đã biên dịch và qua 12 nhóm test nghiệp vụ + 17 nhóm thiết lập dùng JDBC giả lập.
+Chưa chạy SQL Server thật hoặc công cụ chuẩn bị Windows trong môi trường tạo bản cập nhật.

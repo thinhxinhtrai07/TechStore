@@ -15,11 +15,7 @@ public final class JdbcStore implements Store {
 
     public JdbcStore(AppConfig config) {
         this.config=config;
-        try {
-            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
-        } catch(ClassNotFoundException ex) {
-            throw new StoreException("Chưa có JDBC Driver. Chạy scripts/download-driver.ps1 hoặc làm theo README để đặt mssql-jdbc vào thư mục lib.");
-        }
+        JdbcDriverLoader.ensure(message -> { });
     }
 
     private Connection open() throws SQLException {
@@ -226,6 +222,6 @@ public final class JdbcStore implements Store {
     }
 
     @Override public String description() {
-        return "SQL Server · TechStoreDB";
+        return "SQL Server · " + SqlSettings.from(config).database();
     }
 }

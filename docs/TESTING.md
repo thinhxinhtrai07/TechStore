@@ -21,11 +21,26 @@ Chạy `scripts/test.bat` trên Windows hoặc `bash scripts/test.sh` trên Linu
 
 Bộ kiểm thử dùng assertion rõ ràng và exit code khác 0 khi thất bại. Không cần thêm framework test qua mạng.
 
-Build và test đã chạy bằng script JDK. Cấu hình Maven, script PowerShell tải driver và lệnh in chưa được chạy trên Windows trong môi trường tạo source.
+## Thiết lập SQL lần đầu
+
+17 nhóm kiểm thử `vn.techstore.data.SetupTest` dùng JDBC giả lập, không kết nối SQL thật:
+
+- Tách batch GO, bỏ SQLCMD directive được hỗ trợ, giữ nguyên chuỗi và comment.
+- Chỉ lấy phần tạo bảng, view và dữ liệu từ script đóng gói.
+- Tạo database chưa có và khởi tạo database trống.
+- Mở database đã có, không chèn lại mẫu khi mở lần hai.
+- Từ chối database có bảng chưa đầy đủ; rollback khi một batch lỗi.
+- Lỗi SQL xuất hiện sau update count vẫn được phát hiện và rollback.
+- Sai mật khẩu không tạo database; không ghi đè database đang tồn tại nhưng thiếu quyền.
+- Chờ khóa thiết lập và phát hiện thiếu cột cần thiết.
+- Kiểm tra URL, giới hạn chứng chỉ tự ký vào máy cục bộ và đọc địa chỉ tìm thấy.
+- Driver JAR hỏng không thay tệp hợp lệ; nhớ kết nối không chứa mật khẩu.
+
+Build JDK và 29 nhóm kiểm thử nói trên đã chạy qua. Các test giả lập kiểm tra luồng xử lý và lệnh được gửi; không chứng minh cú pháp và quyền trên SQL Server thực tế. Chưa xác minh PowerShell/UAC, registry, dịch vụ Windows, tải driver qua mạng trên máy người dùng hoặc giao diện desktop Windows trong môi trường tạo bản cập nhật.
 
 ## SQL Server
 
-Code JDBC đã được biên dịch. **Chưa chạy integration test trên SQL Server trong môi trường tạo source** vì không có SQL Server và JDBC Driver tại đó. Test backend mẫu không chứng minh SQL Server đã hoạt động; cần chạy bước sau trên máy có SQL Server.
+Code JDBC và chức năng thiết lập đã được biên dịch. **Chưa chạy integration test trên SQL Server trong môi trường tạo source** vì không có SQL Server và JDBC Driver tại đó. Test backend mẫu không chứng minh SQL Server đã hoạt động; cần chạy bước sau trên máy có SQL Server.
 
 1. Tạo bản CSDL riêng tên `TechStoreTestDB`, thay tên TechStoreDB trong bản sao script rồi chạy trên SSMS. Không dùng CSDL thật.
 2. Cài JDBC Driver, cấu hình user/password có quyền trên CSDL test.
@@ -48,7 +63,9 @@ Các ảnh trong `docs/screenshots` là ảnh render các component Swing thật
 
 Checklist khi chạy trên máy nộp bài:
 
-- Mở `start.bat`, tạo khách và sản phẩm mới, đóng rồi mở lại để kiểm tra lưu dữ liệu.
+- Mở `start.bat`, chọn instance SQL, nhập login có thật và thiết lập; mở lại kiểm tra không nhân đôi dữ liệu mẫu.
+- Nếu cần bật TCP, kiểm tra địa chỉ/cổng được tìm lại sau khi dùng nút chuẩn bị SQL; công cụ không được đổi tài khoản hoặc dữ liệu.
+- Tạo khách và sản phẩm mới, đóng rồi mở lại để kiểm tra lưu dữ liệu.
 - Tìm kiếm không dấu, sắp xếp cột giá/tồn, đổi loại và trạng thái lọc.
 - Bán cùng một mã hai lần trong giỏ và sửa số lượng; thử vượt tồn.
 - Thanh toán, kiểm tra số hóa đơn tăng và tồn giảm đúng.

@@ -34,7 +34,8 @@ public final class Main {
                 new WelcomeFrame(config).setVisible(true);
                 return;
             }
-            UiTask.run(null,"Đang mở TechStore",()-> {
+            UiTask.runProgress(null,"Đang mở TechStore",progress -> {
+                if (!demo) SqlSetup.prepare(config, progress);
                 Store store=demo?new DemoStore(config.demoFile()):new JdbcStore(config);
                 try {
                     return new Opened(store,store.load());

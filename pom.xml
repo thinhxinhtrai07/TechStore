@@ -21,6 +21,9 @@
   </dependencies>
   <build>
     <finalName>TechStore</finalName>
+    <resources>
+      <resource><directory>database</directory><targetPath>database</targetPath><includes><include>TechStoreDB.sql</include></includes></resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version>
@@ -35,7 +38,10 @@
       </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.5.0</version>
-        <executions><execution><id>store-tests</id><phase>test</phase><goals><goal>java</goal></goals><configuration><mainClass>vn.techstore.StoreTest</mainClass><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution></executions>
+        <executions>
+          <execution><id>store-tests</id><phase>test</phase><goals><goal>java</goal></goals><configuration><mainClass>vn.techstore.StoreTest</mainClass><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+          <execution><id>setup-tests</id><phase>test</phase><goals><goal>java</goal></goals><configuration><mainClass>vn.techstore.data.SetupTest</mainClass><classpathScope>test</classpathScope><skip>${skipTests}</skip></configuration></execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

@@ -11,6 +11,8 @@ class Build {
         Path root = Path.of("").toAbsolutePath();
         Path main = root.resolve("target/classes");
         compile(root.resolve("src/main/java"), main, null);
+        Files.createDirectories(main.resolve("database"));
+        Files.copy(root.resolve("database/TechStoreDB.sql"),main.resolve("database/TechStoreDB.sql"),StandardCopyOption.REPLACE_EXISTING);
         Path dist = root.resolve("dist");
         Files.createDirectories(dist);
         var manifest = new Manifest();
@@ -36,6 +38,9 @@ class Build {
             int result = new ProcessBuilder(executable, "-cp", classpath, "vn.techstore.StoreTest")
                     .inheritIO().start().waitFor();
             if (result != 0) throw new IllegalStateException("Tests failed: " + result);
+            int setup = new ProcessBuilder(executable,"-cp",classpath,"vn.techstore.data.SetupTest")
+                    .inheritIO().start().waitFor();
+            if (setup != 0) throw new IllegalStateException("SQL setup tests failed: " + setup);
         }
     }
 

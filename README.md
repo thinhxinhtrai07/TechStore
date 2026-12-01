@@ -17,82 +17,60 @@
 
 Ứng dụng có phạm vi một cửa hàng, thanh toán ngay. Không có phân quyền tài khoản, công nợ, nhà cung cấp, nhập hàng, đổi trả hoặc hóa đơn điện tử. Tồn có thể điều chỉnh khi sửa sản phẩm; giao dịch sửa sẽ bị từ chối nếu dữ liệu sản phẩm đã thay đổi kể từ lúc mở form.
 
-## Chạy nhanh trên Windows
+## Chạy trên Windows — bản cập nhật thiết lập SQL
 
-Yêu cầu **JDK 17 trở lên**. Kiểm tra bằng `java -version` trong CMD. Nếu phải build từ source, cần JDK đầy đủ, không chỉ JRE.
+Yêu cầu JDK 17 trở lên. Bản ZIP đã có `dist/TechStore.jar`; khi clone GitHub mà chưa có JAR, `start.bat` tự build bằng JDK. Không cần Maven để mở ứng dụng.
 
-1. Giải nén toàn bộ thư mục `TechStore`.
-2. Nhấp đúp **`start.bat`**.
-3. Chọn **Mở dữ liệu mẫu trên máy** ở cửa sổ đầu tiên.
+### Cập nhật dự án đã nộp
 
-Bản ZIP có `dist/TechStore.jar` đã biên dịch. Khi clone source từ GitHub, lần chạy đầu tự build bằng công cụ của JDK; không cần Maven để chạy dữ liệu mẫu.
+Đóng TechStore. Giải nén bản cập nhật, mở thư mục `TechStore` bên trong và chép toàn bộ nội dung vào thư mục dự án đang có, chọn thay thế tệp trùng. Giữ thư mục `.git` và cấu hình cá nhân hiện có. Bản cập nhật không chứa mật khẩu, không chứa tệp dữ liệu mẫu của người dùng.
 
-Chạy thẳng chế độ mẫu bằng CMD:
+Nếu dùng VS Code, mở lại đúng thư mục dự án rồi chạy `start.bat`, không chạy JAR cũ trong một thư mục giải nén khác.
+
+### Mở bằng SQL Server
+
+1. Nhấp đúp **`start.bat`**. Ứng dụng tìm các SQL Server đã cài trên Windows; có thể bấm **Tìm SQL trên máy** để chọn lại.
+2. Giữ tên CSDL `TechStoreDB`. Nhập **tài khoản SQL Server đang có** và mật khẩu của tài khoản đó. Nếu đã cài SQL bằng tài khoản `sa`, dùng `sa` cùng mật khẩu đã đặt khi cài. Dự án không có mật khẩu mặc định và không tự tạo login `techstore_app`.
+3. Bấm **Thiết lập và mở cửa hàng**. Lần đầu có Internet, ứng dụng tự tải JDBC Driver chính thức; sau đó tự tạo CSDL, 5 bảng, ràng buộc và dữ liệu ban đầu nếu CSDL chưa có hoặc còn trống. Không cần mở SSMS để chạy script bằng tay.
+
+Nếu báo chưa liên lạc được SQL trên máy: chọn đúng instance, bấm **Chuẩn bị kết nối SQL trên máy này**, đọc hộp thoại xác nhận và chấp thuận quyền Administrator của Windows. Công cụ khởi động dịch vụ nếu đang dừng; nếu TCP đang tắt, bật TCP chỉ trên địa chỉ loopback và khởi động lại dịch vụ. Việc khởi động lại có thể ngắt các phiên SQL đang mở. Công cụ không đổi chế độ xác thực, tài khoản, mật khẩu hay dữ liệu. Nếu TCP đã bật, giữ nguyên cấu hình cổng đang có.
+
+**Cần cài SQL Server Database Engine trước.** Chỉ cài SSMS chưa đủ. Lần tạo CSDL đầu, login cần quyền tạo database và bảng; các lần mở sau cần quyền sử dụng CSDL. Phần mềm không cài lại SQL Server và không đặt lại mật khẩu cho bạn.
+
+CSDL đã có đủ bảng được mở nguyên trạng, không chèn lại dữ liệu mẫu. CSDL có bảng nhưng thiếu cấu trúc sẽ bị từ chối để tránh ghi đè. Có thể chọn tên CSDL mới nếu muốn tạo bộ riêng. Lỗi giữa lúc tạo bảng sẽ rollback phần tạo bảng; database mới có thể vẫn tồn tại ở trạng thái trống để thử lại.
+
+Tên máy chủ, tên CSDL và tên tài khoản lần kết nối thành công được nhớ tại `%USERPROFILE%\.techstore\connection.properties`. Mật khẩu chỉ dùng trong phiên, không được tự lưu vào tệp. Biến môi trường có ưu tiên cao nhất khi được cấu hình.
+
+### Chạy thử ngoại tuyến
+
+Nhấp đúp **`CHAY_THU_NGAY.bat`**, hoặc bấm **Mở dữ liệu mẫu trên máy** trong cửa sổ đầu tiên. Chế độ này không dùng SQL Server. Dữ liệu được giữ tại `%USERPROFILE%\.techstore\demo.tsdb` qua các lần mở; cập nhật ứng dụng không đặt lại dữ liệu đó.
 
 ```bat
 start.bat --demo
 ```
 
-Dữ liệu mẫu được lưu tại `%USERPROFILE%\.techstore\demo.tsdb`, giữ nguyên giữa các lần mở. Chỉ lần đầu mới tạo mẫu. Ba hóa đơn mẫu được đặt vào hôm nay và hai ngày trước để biểu đồ có dữ liệu; số lượng, giá và tổng tiền mẫu khớp tài liệu thiết kế. Tệp SQL gốc vẫn giữ ngày 28–30/10/2026.
+Linux/macOS: `bash start.sh --demo`. Tự tìm và chuẩn bị dịch vụ SQL cục bộ là chức năng dành cho Windows; trên hệ điều hành khác nhập địa chỉ máy chủ SQL đang hoạt động.
 
-Nếu muốn một bộ mẫu mới, đóng phần mềm và đặt `TECHSTORE_DATA_DIR` thành một thư mục mới; dữ liệu cũ được giữ nguyên:
+### Cấu hình bằng tệp hoặc dòng lệnh
 
-```bat
-set TECHSTORE_DATA_DIR=C:\TechStoreDemoMoi
-start.bat --demo
-```
-
-Linux hoặc macOS:
-
-```sh
-bash start.sh --demo
-```
-
-## Kết nối SQL Server
-
-### 1 Tạo cơ sở dữ liệu
-
-Mở SQL Server Management Studio, kết nối bằng tài khoản có quyền tạo CSDL, mở `database/TechStoreDB.sql`, bật **Query → SQLCMD Mode**, sau đó Execute toàn bộ tệp.
-
-Tệp tạo TechStoreDB với 5 bảng, 4 khóa ngoại, các CHECK, DEFAULT, chỉ mục, view và dữ liệu mẫu. Nếu TechStoreDB đã tồn tại, tệp dừng; không xóa hoặc ghi đè dữ liệu đang có. Nếu đã tạo đúng CSDL từ báo cáo trước thì dùng luôn, không chạy lại INSERT mẫu.
-
-Mô hình quan hệ:
-
-![Mô hình cơ sở dữ liệu](docs/database-model.png)
-
-### 2 Cài JDBC Driver
-
-Trong PowerShell tại thư mục dự án:
-
-```powershell
-powershell -File .\scripts\download-driver.ps1
-```
-
-Script tải `mssql-jdbc-13.2.1.jre11.jar` từ Maven Central qua HTTPS, đối chiếu checksum của kho rồi đặt trong `lib/`. Nếu chính sách PowerShell của máy chặn script, tải JAR từ [Microsoft JDBC Driver](https://github.com/microsoft/mssql-jdbc/releases/tag/v13.2.1) và đặt trong `lib/` bằng tay, hoặc dùng cách build Maven bên dưới. Không cần thay đổi chính sách hệ thống để chạy ứng dụng.
-
-### 3 Cấu hình kết nối
-
-Sao chép `config/application.example.properties` thành `config/application.properties`, sửa URL và tên đăng nhập cho máy đang dùng. Tệp cấu hình riêng đã có trong `.gitignore`.
+Giao diện đã có các ô thông thường để nhập kết nối. Nếu cần cấu hình cố định, sao chép `config/application.example.properties` thành `config/application.properties` và sửa tên tài khoản có thật. Không đưa cấu hình cá nhân hoặc mật khẩu lên GitHub.
 
 ```properties
-db.url=jdbc:sqlserver://localhost:1433;databaseName=TechStoreDB;encrypt=true;trustServerCertificate=false;loginTimeout=8
-db.user=techstore_app
+db.url=jdbc:sqlserver://localhost:1433;databaseName=TechStoreDB;encrypt=true;trustServerCertificate=true;loginTimeout=8
+db.user=TEN_TAI_KHOAN_SQL_DA_CO
 ```
 
-Mật khẩu có thể nhập tại cửa sổ đầu tiên. Phần mềm không tự ghi mật khẩu xuống đĩa. Để chạy bằng dòng lệnh, dùng các biến môi trường sau:
+`trustServerCertificate=true` chỉ dùng cho SQL Server trên máy cá nhân với chứng chỉ tự ký. Với máy chủ từ xa, dùng chứng chỉ tin cậy và `false`. Xem [Microsoft JDBC TLS](https://learn.microsoft.com/en-us/sql/connect/jdbc/connecting-with-ssl-encryption).
 
-```bat
-set TECHSTORE_DB_URL=jdbc:sqlserver://localhost:1433;databaseName=TechStoreDB;encrypt=true;trustServerCertificate=false;loginTimeout=8
-set TECHSTORE_DB_USER=techstore_app
-set TECHSTORE_DB_PASSWORD=MAT_KHAU_CUA_BAN
-start.bat --sqlserver
-```
+Dòng lệnh hỗ trợ `TECHSTORE_DB_URL`, `TECHSTORE_DB_USER`, `TECHSTORE_DB_PASSWORD` và `start.bat --sqlserver`. Không chép mật khẩu thật vào README hoặc commit Git.
 
-Ví dụ tài khoản ở trên là tên minh họa; dự án không tự tạo login. Dùng SQL Server Authentication với tài khoản được cấp quyền SELECT, INSERT, UPDATE, DELETE trên các bảng ứng dụng. Không dùng `sa` làm tài khoản ứng dụng khi triển khai.
+### Driver và script SQL dự phòng
 
-Trong phòng thực hành với SQL Server **trên chính máy cá nhân** dùng chứng chỉ tự ký, có thể đổi riêng URL thành `encrypt=true;trustServerCertificate=true`. Khi kết nối máy chủ thực tế, dùng chứng chỉ tin cậy và giữ `trustServerCertificate=false`. Xem [hướng dẫn Microsoft](https://learn.microsoft.com/en-us/sql/connect/jdbc/connecting-with-ssl-encryption).
+Driver được tải qua HTTPS từ Maven Central và lưu tại `%USERPROFILE%\.techstore\lib`. Nếu mạng chặn tải tự động, tải [Microsoft JDBC Driver 13.2.1](https://github.com/microsoft/mssql-jdbc/releases/tag/v13.2.1), đặt `mssql-jdbc-13.2.1.jre11.jar` vào `lib/` rồi bấm kết nối lại. `scripts/download-driver.ps1` vẫn có thể dùng để tải thủ công. Không đặt nhiều phiên bản driver vào cùng classpath.
 
-Nếu không kết nối được, kiểm tra dịch vụ SQL Server, TCP/IP đã bật, cổng instance, chế độ xác thực SQL Server và quyền của login. Không mặc định mọi instance Express đều dùng cổng 1433.
+`database/TechStoreDB.sql` vẫn đi kèm để đọc và nộp thiết kế. Có thể chạy thủ công trong SSMS với **Query → SQLCMD Mode**, bằng login có quyền tạo CSDL. Script thủ công dừng khi `TechStoreDB` đã tồn tại; không tự xóa dữ liệu. Khi tạo mới, ba hóa đơn mẫu được đặt vào hôm nay và hai ngày trước. Chức năng thiết lập trong Java đọc chính script SQL được đóng gói trong JAR và chỉ chạy phần tạo bảng trên CSDL trống.
+
+![Mô hình cơ sở dữ liệu](docs/database-model.png)
 
 ## Build và kiểm thử
 
@@ -117,7 +95,7 @@ mvn clean package
 java -cp "target/TechStore.jar:target/lib/*" vn.techstore.Main
 ```
 
-Trên Windows, dùng dấu `;` thay cho `:` trong classpath. Maven tải JDBC Driver và chép vào `target/lib/`; chạy toàn bộ test của backend mẫu trong giai đoạn `test`. Sau khi build bằng Maven, lệnh trên chạy JAR ở `target/`, còn các script start dùng `dist/`.
+Trên Windows, dùng dấu `;` thay cho `:` trong classpath. Maven tải JDBC Driver và chép vào `target/lib/`; chạy kiểm thử backend mẫu và thiết lập SQL với JDBC giả lập trong giai đoạn `test`. Sau khi build bằng Maven, lệnh trên chạy JAR ở `target/`, còn các script start dùng `dist/`.
 
 Xem [kiểm thử và giới hạn xác minh](docs/TESTING.md) để chạy integration test riêng với SQL Server.
 
@@ -139,7 +117,15 @@ Chi tiết về transaction, đồng thời và lưu dữ liệu: [ARCHITECTURE.
 
 ## Đưa lên GitHub
 
-Tạo một repository trống rồi chạy tại thư mục `TechStore`:
+Nếu đã đưa dự án lên GitHub, cập nhật cùng repository sau khi chép bản sửa:
+
+```sh
+git add .
+git commit -m "Tu dong thiet lap SQL Server khi mo TechStore"
+git push
+```
+
+Nếu đây là repository mới, tạo repository trống rồi chạy tại thư mục `TechStore`:
 
 ```sh
 git init

@@ -14,20 +14,30 @@ public final class UiTask {
     }
 
     public static <T> void run(Window owner,String title,Callable<T> task,Consumer<T> success) {
+        runProgress(owner,title,progress -> task.call(),success);
+    }
+
+    @FunctionalInterface public interface ProgressTask<T> {
+        T run(Consumer<String> progress) throws Exception;
+    }
+
+    public static <T> void runProgress(Window owner,String title,ProgressTask<T> task,Consumer<T> success) {
         var dialog=new JDialog(owner,title,Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         var panel=new JPanel(new BorderLayout(0,16));
         panel.setBorder(new EmptyBorder(22,26,22,26));
         panel.add(Theme.label(title,15,true),BorderLayout.NORTH);
+        var status=Theme.muted("Đang xử lý...");
+        panel.add(status,BorderLayout.SOUTH);
         var bar=new JProgressBar();
         bar.setIndeterminate(true);
         panel.add(bar);
         dialog.setContentPane(panel);
-        dialog.setSize(370,132);
+        dialog.setSize(640,164);
         dialog.setLocationRelativeTo(owner);
         new SwingWorker<T,Void>() {
             @Override protected T doInBackground()throws Exception {
-                return task.call();
+                return task.run(message -> SwingUtilities.invokeLater(() -> status.setText(message)));
             }
             @Override protected void done() {
                 dialog.dispose();

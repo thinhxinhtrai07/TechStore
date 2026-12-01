@@ -148,9 +148,9 @@ BEGIN TRY
         (N'Khách lẻ', NULL, NULL);
 
     INSERT dbo.HoaDon(MaKH, NgayLap, GhiChu) VALUES
-        (1, '20261028 09:00:00', N'Hóa đơn mẫu 1'),
-        (2, '20261029 10:30:00', N'Hóa đơn mẫu 2'),
-        (3, '20261030 14:00:00', N'Hóa đơn mẫu 3');
+        (1, DATEADD(DAY, -2, SYSDATETIME()), N'Hóa đơn mẫu 1'),
+        (2, DATEADD(DAY, -1, SYSDATETIME()), N'Hóa đơn mẫu 2'),
+        (3, SYSDATETIME(), N'Hóa đơn mẫu 3');
 
     INSERT dbo.ChiTietHoaDon(MaHD, MaSP, SoLuong, DonGia) VALUES
         (1, 'SP001', 2, 150000),
